@@ -77,24 +77,25 @@ module.exports = plugin.defineWindow((ctx) => {
 
     ctx.AddSlot({
         id: "sidebar",
-        at: "sidebar.header",
+        at: "sidebar.section",
         render: (view) => {
             const session = Sessions.Routed();
             if (!session) return null;
             const pending = read(session.id).filter((item) => !item.done).length;
+            const title = I18n.T("panel.title");
 
             return view.Memo(
                 "sidebar",
                 `${session.id}:${changed.Version()}:${todos.Version()}`,
                 () =>
-                    ui.row({ gap: 2, align: "center" }, [
-                        ui.iconButton({
+                    ui.col({ w: "full", gap: 2 }, [
+                        ui.button({
+                            w: "full",
                             icon: "circle-check",
-                            label: I18n.T("panel.title"),
-                            size: "small",
+                            text: pending > 0 ? `${title} (${pending})` : title,
+                            variant: "ghost",
                             onPress: () => Layout.TogglePanel("main"),
                         }),
-                        pending > 0 ? ui.badge({ text: String(pending) }) : null,
                     ])
             );
         },
