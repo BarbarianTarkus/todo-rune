@@ -23,9 +23,11 @@ function projectName(directory) {
     return parts.length > 0 ? parts[parts.length - 1] : "";
 }
 
-function tasks(board, key) {
+function tasks(board, keys) {
     const list = readBoard(board);
-    return key === ALL ? list : list.filter((task) => task.project === key);
+    if (keys === ALL) return list;
+    const wanted = Array.isArray(keys) ? keys : [keys];
+    return list.filter((task) => wanted.includes(task.project));
 }
 
 function addTask(board, task) {
@@ -61,25 +63,39 @@ function counts(list) {
     return out;
 }
 
-function projects(board, sessions) {
+// OpenCode mints a new project id when the folder's VCS identity changes, so
+// one directory can hold several ids. They are shown (and share tasks) as one.
+function projects(board, sessions, currentKey) {
     const map = new Map();
     for (const session of sessions || []) {
         const key = projectKey(session);
-        if (!key || map.has(key)) continue;
-        map.set(key, {
-            key,
-            name: projectName(session.directory) || session.title || key,
-            directory: session.directory || "",
-        });
+        if (!key) continue;
+        const directory = session.directory || "";
+        const id = `${session.serverId || "local"}|${directory.toLowerCase()}`;
+        let group = map.get(id);
+        if (!group) {
+            group = {
+                key,
+                name: projectName(directory) || session.title || key,
+                directory,
+                keys: [],
+            };
+            map.set(id, group);
+        }
+        if (!group.keys.includes(key)) group.keys.push(key);
+        if (key === currentKey) group.key = key;
     }
     // Projects whose session is gone still keep their tasks reachable.
+    const known = [...map.values()].flatMap((group) => group.keys);
     for (const task of readBoard(board)) {
-        if (!task.project || map.has(task.project)) continue;
-        map.set(task.project, {
+        if (!task.project || known.includes(task.project)) continue;
+        map.set(`task|${task.project}`, {
             key: task.project,
             name: task.projectName || task.project,
             directory: "",
+            keys: [task.project],
         });
+        known.push(task.project);
     }
     return [...map.values()].sort((a, b) => a.name.localeCompare(b.name));
 }

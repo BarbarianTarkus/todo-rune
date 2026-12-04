@@ -9,12 +9,13 @@ Tasks are classified by OpenCode project: the board follows the project of the s
 ## Features
 
 - Kanban with three columns: **To do**, **Doing** and **Done**.
-- One card per task, with **‹** and **›** to move it through the columns.
-- Project-scoped view: follows the routed session and switches per project.
+- One card per task with a title and an optional description. Drag a card to another column, use **‹** / **›**, or right-click it for **Move to**, Edit and Delete.
+- Narrow panels and the mobile drawer stack the three columns vertically.
+- Project-scoped view: follows the routed session and switches per project. Project ids that OpenCode minted for the same folder are merged.
 - **All projects** view that shows every task with its project name.
 - Add a task inline, edit it in place, delete it.
 - Progress counter (`n of m done`) and a count on each column.
-- Sidebar entry with the project's pending count, plus `mod+shift+t` and `/todo`.
+- A **Todo** pill at the end of the titlebar (always visible, with the project's pending count), plus `mod+shift+t`, `/todo`, and a sidebar entry when the app shows one.
 - State persists in a plugin store.
 
 ![The board panel](docs/kanban-panel.png)
@@ -40,11 +41,11 @@ opencode-desktop.exe --plugin-dir C:\path\to\todo-rune
 
 | Action | How |
 | --- | --- |
-| Open the board | Click **Todo** in the sidebar, `mod+shift+t`, or `/todo` |
-| Add a task | Type in **Add a task** and press Enter (or **Add**) |
-| Move a task | **‹** moves back, **›** moves forward |
-| Edit a task | Pencil button, then Enter to save |
-| Delete a task | Trash button |
+| Open the board | Click **Todo** in the titlebar (or the sidebar, when shown), `mod+shift+t`, or `/todo` |
+| Add a task | Type a title and an optional description, then press Enter (or **Add**) |
+| Move a task | Drag the card to another column, **‹** / **›**, or right-click → **Move to** |
+| Edit a task | Pencil button, then Enter to save (or right-click → Edit) |
+| Delete a task | Trash button, or right-click → Delete |
 | Change project | The dropdown under the input |
 
 ## Development
@@ -60,7 +61,7 @@ opencode-desktop.exe --plugin-index
 | File | Purpose |
 | --- | --- |
 | `plugin.toml` | Plugin manifest: id, contract, entry, store |
-| `init.js` | Panel, sidebar slot, command and card rendering |
+| `init.js` | Panel, titlebar pill, sidebar slot, command and card rendering |
 | `model.js` | Pure task/project model: add, move, update, remove, filters |
 | `model.test.js` | Tests for the model |
 | `locales/en.json`, `locales/es.json` | UI strings |

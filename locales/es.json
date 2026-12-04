@@ -2,7 +2,8 @@
   "command.title": "Tareas: Mostrar tablero",
   "command.description": "Abre el tablero de tareas del proyecto",
   "panel.title": "Tareas",
-  "input.placeholder": "Añadir una tarea",
+  "input.placeholder": "Título",
+  "input.description": "Descripción (opcional)",
   "add": "Añadir",
   "all": "Todos los proyectos",
   "edit": "Editar",
@@ -15,5 +16,7 @@
   "column.doing": "En curso",
   "column.done": "Hecho",
   "column.empty": "Sin tareas",
-  "progress": "{{done}} de {{total}} hechas"
+  "progress": "{{done}} de {{total}} hechas",
+  "menu.move": "Mover a",
+  "help.drag": "Arrastra a otra columna"
 }

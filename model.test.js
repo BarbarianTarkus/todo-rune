@@ -40,6 +40,27 @@ test("projects deduplicates by key and falls back to stored names", () => {
     assert.equal(list.find((project) => project.key === "local:gone").name, "gone");
 });
 
+test("one directory groups the project ids OpenCode minted over time", () => {
+    const sessions = [
+        { serverId: "local", projectId: "old", directory: "C:\\work\\alpha" },
+        { serverId: "local", projectId: "new", directory: "C:\\work\\alpha" },
+        { serverId: "remote", projectId: "old", directory: "C:\\work\\alpha" },
+    ];
+    let board = model.emptyBoard();
+    board = model.addTask(board, { id: "a", project: "local:old", text: "before", status: "todo" });
+    board = model.addTask(board, { id: "b", project: "local:new", text: "after", status: "todo" });
+    const list = model.projects(board, sessions, "local:new");
+    assert.deepEqual(
+        list.map((group) => [group.name, group.key, group.keys]),
+        [
+            ["alpha", "local:new", ["local:old", "local:new"]],
+            ["alpha", "remote:old", ["remote:old"]],
+        ]
+    );
+    const local = list[0];
+    assert.deepEqual(model.tasks(board, local.keys).map((task) => task.id), ["a", "b"]);
+});
+
 test("add, update, move and remove keep other tasks untouched", () => {
     let board = model.emptyBoard();
     board = model.addTask(board, { id: "a", project: "k", text: "one", status: "todo" });
@@ -54,6 +75,20 @@ test("add, update, move and remove keep other tasks untouched", () => {
     assert.equal(model.moveTask(board, "a", 5).tasks[0].status, "done");
     board = model.removeTask(board, "a");
     assert.equal(model.tasks(board, "k").length, 1);
+});
+
+test("a task keeps its description through updates", () => {
+    let board = model.addTask(model.emptyBoard(), {
+        id: "a",
+        project: "k",
+        text: "title",
+        description: "details",
+        status: "todo",
+    });
+    board = model.updateTask(board, "a", { text: "title!" });
+    assert.equal(model.tasks(board, "k")[0].description, "details");
+    board = model.updateTask(board, "a", { description: "" });
+    assert.equal(model.tasks(board, "k")[0].description, "");
 });
 
 test("counts and pending follow the status", () => {

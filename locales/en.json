@@ -2,7 +2,8 @@
   "command.title": "Todo: Toggle board",
   "command.description": "Open the project's task board",
   "panel.title": "Todo",
-  "input.placeholder": "Add a task",
+  "input.placeholder": "Title",
+  "input.description": "Description (optional)",
   "add": "Add",
   "all": "All projects",
   "edit": "Edit",
@@ -15,5 +16,7 @@
   "column.doing": "Doing",
   "column.done": "Done",
   "column.empty": "No tasks",
-  "progress": "{{done}} of {{total}} done"
+  "progress": "{{done}} of {{total}} done",
+  "menu.move": "Move to",
+  "help.drag": "Drag to another column"
 }
