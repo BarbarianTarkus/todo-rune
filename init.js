@@ -4,6 +4,7 @@ const ui = require("@opencode/ui");
 module.exports = plugin.defineWindow((ctx) => {
     const I18n = ctx.GetService("I18n");
     const Layout = ctx.GetService("Layout");
+    const Sessions = ctx.GetService("Sessions");
     const Store = ctx.GetService("Store");
     const System = ctx.GetService("System");
 
@@ -71,6 +72,31 @@ module.exports = plugin.defineWindow((ctx) => {
         requiresSession: true,
         run: () => {
             Layout.TogglePanel("main");
+        },
+    });
+
+    ctx.AddSlot({
+        id: "sidebar",
+        at: "sidebar.header",
+        render: (view) => {
+            const session = Sessions.Routed();
+            if (!session) return null;
+            const pending = read(session.id).filter((item) => !item.done).length;
+
+            return view.Memo(
+                "sidebar",
+                `${session.id}:${changed.Version()}:${todos.Version()}`,
+                () =>
+                    ui.row({ gap: 2, align: "center" }, [
+                        ui.iconButton({
+                            icon: "circle-check",
+                            label: I18n.T("panel.title"),
+                            size: "small",
+                            onPress: () => Layout.TogglePanel("main"),
+                        }),
+                        pending > 0 ? ui.badge({ text: String(pending) }) : null,
+                    ])
+            );
         },
     });
 
