@@ -1,0 +1,10 @@
+{
+  "command.title": "Todo: Toggle panel",
+  "command.description": "Open the session's checklist",
+  "panel.title": "Todo",
+  "input.placeholder": "Add a task",
+  "add": "Add",
+  "delete": "Delete",
+  "empty": "No tasks yet",
+  "progress": "{{done}} of {{total}} done"
+}

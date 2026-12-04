@@ -1,0 +1,11 @@
+#:schema ../plugin.schema.json
+id = "todo-rune"
+name = "Todo"
+version = "0.1.0"
+contract = "1.0"
+description = "A checklist in the session's side panel"
+entry = "init.js"
+
+[[stores]]
+name = "todos"
+scope = "session"

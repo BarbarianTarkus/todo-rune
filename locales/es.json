@@ -1,0 +1,10 @@
+{
+  "command.title": "Todo: Mostrar panel",
+  "command.description": "Abre la lista de tareas de la sesión",
+  "panel.title": "Tareas",
+  "input.placeholder": "Añadir una tarea",
+  "add": "Añadir",
+  "delete": "Eliminar",
+  "empty": "Todavía no hay tareas",
+  "progress": "{{done}} de {{total}} hechas"
+}
