@@ -135,7 +135,7 @@ module.exports = plugin.defineWindow((ctx) => {
         }
 
         const index = model.STATUSES.indexOf(task.status);
-        return ui.col({ key: task.id, ...CARD }, [
+        return ui.col({ key: task.id, ...CARD, gap: 4 }, [
             showProject && task.projectName
                 ? ui.text(task.projectName, { size: 11, color: "text-weak" })
                 : null,
