@@ -347,24 +347,6 @@ module.exports = plugin.defineWindow((ctx) => {
     });
 
 
-    ctx.AddTitlebarItem({
-        id: "toggle",
-        show: () => {
-            const session = Sessions.Routed();
-            if (!session) return null;
-            const { list, currentKey } = projectList();
-            const keys = scope(list, currentKey);
-            const pending = model.pending(model.tasks(board(), keys));
-            const title = I18n.T("panel.title");
-            return {
-                label: pending > 0 ? `${title} (${pending})` : title,
-                title,
-                icon: "circle-check",
-            };
-        },
-        run: () => Layout.TogglePanel("main"),
-    });
-
     ctx.AddSlot({
         id: "sidebar",
         at: "sidebar.section",
