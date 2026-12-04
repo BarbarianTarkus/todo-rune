@@ -1,10 +1,19 @@
 {
-  "command.title": "Todo: Mostrar panel",
-  "command.description": "Abre la lista de tareas de la sesión",
+  "command.title": "Tareas: Mostrar tablero",
+  "command.description": "Abre el tablero de tareas del proyecto",
   "panel.title": "Tareas",
   "input.placeholder": "Añadir una tarea",
   "add": "Añadir",
+  "all": "Todos los proyectos",
+  "edit": "Editar",
+  "save": "Guardar",
+  "cancel": "Cancelar",
   "delete": "Eliminar",
-  "empty": "Todavía no hay tareas",
+  "move.back": "Mover atrás",
+  "move.forward": "Mover adelante",
+  "column.todo": "Por hacer",
+  "column.doing": "En curso",
+  "column.done": "Hecho",
+  "column.empty": "Sin tareas",
   "progress": "{{done}} de {{total}} hechas"
 }

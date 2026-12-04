@@ -14,6 +14,25 @@ command, a keybind, and `/todo`.
 with the session. If it should be global or per project, change the store
 `scope` (see Decisions).
 
+## Update 2026-12-04 - v0.2.0 kanban (this supersedes the checklist above)
+
+The plugin is now a project-classified kanban board:
+
+- One global store `boards` (scope `global`) holding `{ tasks: [...] }`;
+  every task carries `project`, `projectName`, `status`, `text`, `id`,
+  `created`. Pure helpers live in `model.js` and are covered by
+  `node --test model.test.js`.
+- A task's project key is `<serverId>:<projectId ?? directory>`; the project
+  name is the last path segment of its directory.
+- Panel: add field + project `ui.select` (current project by default, plus
+  "All projects") + three columns (To do / Doing / Done) of cards with move
+  back/forward, inline edit and delete.
+- Sidebar button shows the pending (not done) count of the current project.
+
+The checklist section below describes the first version and the API facts
+that still hold (env, paths, plugin rules); the per-session `todos` store is
+gone.
+
 ## Environment (verified)
 
 | Thing | Path / value |

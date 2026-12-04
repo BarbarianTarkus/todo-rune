@@ -1,10 +1,19 @@
 {
-  "command.title": "Todo: Toggle panel",
-  "command.description": "Open the session's checklist",
+  "command.title": "Todo: Toggle board",
+  "command.description": "Open the project's task board",
   "panel.title": "Todo",
   "input.placeholder": "Add a task",
   "add": "Add",
+  "all": "All projects",
+  "edit": "Edit",
+  "save": "Save",
+  "cancel": "Cancel",
   "delete": "Delete",
-  "empty": "No tasks yet",
+  "move.back": "Move back",
+  "move.forward": "Move forward",
+  "column.todo": "To do",
+  "column.doing": "Doing",
+  "column.done": "Done",
+  "column.empty": "No tasks",
   "progress": "{{done}} of {{total}} done"
 }
