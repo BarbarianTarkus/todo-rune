@@ -1,30 +1,48 @@
-# todo-rune
+<div align="center">
 
-A kanban TODO board for [OpenCode (Rune)](https://github.com/anomalyco/opencode-rune), as a Psychoscript plugin.
+# Todo for OpenCode (Rune)
 
-Tasks are classified by OpenCode project: the board follows the project of the session you are routed to, and you can switch to any other project, or to **All projects**, from the dropdown.
+<sub>A kanban task board per OpenCode project, in the titlebar, in the side drawer, and before your first session.</sub>
 
-![The Todo board open in the side panel](docs/kanban.png)
+[![OpenCode Rune](https://img.shields.io/badge/OpenCode-Rune-0ea5e9?style=flat-square)](https://github.com/anomalyco/opencode-rune)
+[![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
+![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey?style=flat-square)
+</div>
+
+![The Todo board open in the right drawer, next to a session](docs/kanban.png)
+
+> **Concept**: Tasks that belong to the project you are working on, not to a chat.
+
+Sessions come and go; the work behind them does not. Todo classifies every task by OpenCode
+project, so the board follows the session you are routed to and keeps its cards across restarts.
+It is a Psychoscript plugin for OpenCode (Rune): a folder of `plugin.toml`, `*.js` and locales,
+with no dependencies and no build step.
+
+---
 
 ## Features
 
-- Kanban with three columns: **To do**, **Doing** and **Done**.
-- One card per task with a title and an optional description. Drag a card to another column, use **‹** / **›**, or right-click it for **Move to**, Edit and Delete.
-- Narrow panels and the mobile drawer stack the three columns vertically.
-- Project-scoped view: follows the routed session and switches per project. Project ids that OpenCode minted for the same folder are merged.
-- **All projects** view that shows every task with its project name.
-- Add a task inline, edit it in place, delete it.
-- Progress counter (`n of m done`) and a count on each column.
-- A **Todo** capsule at the trailing end of the titlebar (always visible, icon plus the project's pending count), plus `mod+shift+t`, `/todo`, and a sidebar entry when the app shows one.
-- Works **before a session exists**: with no session open the board docks at the window's right edge; once a session is open it opens as a tab in the right drawer, and the sidebar entry keeps working.
-- State persists in a plugin store.
+| Feature | What it does |
+| --- | --- |
+| Three-column kanban | **To do**, **Doing** and **Done**, with a count per column and `n of m done` |
+| Cards with detail | A title plus an optional description; drag to another column, use **‹** / **›**, or right-click for **Move to**, Edit and Delete |
+| Project scoping | Follows the routed session, and merges the project ids OpenCode minted for the same folder |
+| All projects | One board with every task, each labelled with its project |
+| Works before a session | With no session open the board docks at the window's right edge; once a session starts it opens in the right drawer instead |
+| Titlebar capsule | An icon plus the project's pending count at the trailing end of the titlebar, always visible |
+| Three ways in | The capsule, `mod+shift+t`, `/todo`, and a sidebar entry when the app shows one |
+| New tab row | Shows how many tasks are open and the command's shortcut |
+| Narrow layouts | The three columns stack vertically in a small panel or the mobile drawer |
+| Persistent | Saved in the plugin's `boards` store, scoped globally so it follows the project, not the window |
 
-![The board panel](docs/kanban-panel.png)
+<p align="center"><img src="docs/kanban-panel.png" width="420" alt="The Todo board panel"></p>
+
+---
 
 ## Install
 
-Install from the latest GitHub release. The installer picks the Rune folder for your OS and channel
-(dev, stable or beta), downloads the release, and replaces the installed copy.
+The installer detects your OS and the Rune folder for your channel (dev, stable or beta),
+downloads the latest release, and replaces the installed copy.
 
 **Windows (PowerShell)**
 
@@ -38,65 +56,120 @@ irm https://raw.githubusercontent.com/BarbarianTarkus/todo-rune/main/install.ps1
 curl -fsSL https://raw.githubusercontent.com/BarbarianTarkus/todo-rune/main/install.sh | sh
 ```
 
-Set `RUNE_CHANNEL=stable` (or `beta`) if the installer doesn't pick your build's folder, or
-`RUNE_PLUGINS_DIR` to install somewhere else. Re-run the same command to update.
+Re-run the same command to update. Rune asks you to trust the plugin the first time, and again
+after every update, because trust is recorded per file hash. Restart Rune, or use
+**Settings › Extensions › Plugins › Reload**.
 
-Rune asks you to trust the plugin the first time, and again after every update because trust is per
-file hash. Restart Rune, or use Settings › Extensions › Plugins › Reload.
+<details>
+<summary>Manual install</summary>
 
-Manual install: copy the folder into `<data>/rune-opencode/plugins/todo-rune` — `%APPDATA%` on
-Windows, `~/Library/Application Support/` on macOS, `~/.local/share/` on Linux (add `.stable` or
-`.beta` for those builds).
+Copy the plugin folder into the Rune data directory:
 
-To try a checkout without installing it:
+| OS | Path |
+| --- | --- |
+| Windows | `%APPDATA%\rune-opencode\plugins\todo-rune` |
+| macOS | `~/Library/Application Support/rune-opencode/plugins/todo-rune` |
+| Linux | `${XDG_DATA_HOME:-~/.local/share}/rune-opencode/plugins/todo-rune` |
+
+Stable and beta builds use `rune-opencode.stable` and `rune-opencode.beta` instead of
+`rune-opencode`. Only `plugin.toml`, `init.js`, `model.js`, `locales/` and `LICENSE` need to be
+there; the rest of the repository is ignored by the app.
+
+</details>
+
+<details>
+<summary>Environment variables</summary>
+
+| Variable | Effect |
+| --- | --- |
+| `RUNE_CHANNEL` | Force `dev`, `stable` or `beta` when the installer picks the wrong Rune folder |
+| `RUNE_PLUGINS_DIR` | Install to a specific `plugins` directory instead of the detected one |
+
+</details>
+
+<details>
+<summary>Try a checkout without installing</summary>
 
 ```powershell
 opencode-desktop.exe --plugin-dir C:\path\to\todo-rune
 ```
 
+A `--plugin-dir` plugin runs without a trust prompt for that launch.
+
+</details>
+
+---
+
 ## Usage
 
 | Action | How |
 | --- | --- |
-| Open the board | Click **Todo** at the top-right of the titlebar (or the sidebar, when shown), `mod+shift+t`, or `/todo` |
-| Add a task | Type a title and an optional description, then press Enter (or **Add**) |
-| Move a task | Drag the card to another column, **‹** / **›**, or right-click → **Move to** |
-| Edit a task | Pencil button, then Enter to save (or right-click → Edit) |
-| Delete a task | Trash button, or right-click → Delete |
-| Change project | The dropdown under the input |
+| Open the board | Click **Todo** at the top-right of the titlebar, use the sidebar entry, press `mod+shift+t`, or run `/todo` |
+| Add a task | Type a title and an optional description, then press Enter or **Add** |
+| Move a task | Drag the card to another column, use **‹** / **›**, or right-click → **Move to** |
+| Edit a task | Pencil button, then Enter to save — or right-click → **Edit** |
+| Delete a task | Trash button, or right-click → **Delete** |
+| Change project | The dropdown under the input, including **All projects** |
+
+The capsule shows the number of *open* tasks (To do + Doing) for the project of the current session.
+It updates as cards move.
+
+---
 
 ## Development
 
 ```powershell
-node --test model.test.js
-opencode-desktop.exe --plugin-dir .
-opencode-desktop.exe --plugin-index
+node --test model.test.js                    # model tests
+opencode-desktop.exe --plugin-dir .          # run the plugin from this checkout
+opencode-desktop.exe --plugin-index          # check the plugin's contributions
 ```
+
+`model.js` is pure data: it has no host calls and is covered by `model.test.js`. `init.js` wires the
+model to the host slots, panels, command and menu item.
+
+```
+plugin.toml                  manifest: id, contract, entry, store
+init.js                      capsule, dock/panel board, launcher row, command, card rendering
+model.js                     pure task/project model: add, move, update, remove, filters
+model.test.js                node:test coverage for the model
+locales/en.json, es.json     UI strings, plurals included
+install.ps1, install.sh      installers for Windows and macOS/Linux
+.github/workflows/release.yml  packages the archives for a version tag
+```
+
+The plugin targets contract `1.17`; see `AGENTS.md` for the conventions this repo follows.
+
+---
 
 ## Releasing
 
-Tag a version that matches `version` in `plugin.toml` and push it:
+Tag a version that matches `version` in `plugin.toml`, then push the tag:
 
 ```sh
 git tag v0.3.0
 git push origin v0.3.0
 ```
 
-The workflow builds `todo-rune.zip` and `todo-rune.tar.gz` and attaches them to the GitHub release;
-`install.ps1` and `install.sh` fetch `releases/latest`.
+The workflow builds `todo-rune.zip` and `todo-rune.tar.gz` and attaches both to the GitHub
+release. `install.ps1` and `install.sh` always fetch `releases/latest`, so a new tag is all an update
+needs.
 
-## Files
+---
 
-| File | Purpose |
-| --- | --- |
-| `plugin.toml` | Plugin manifest: id, contract, entry, store |
-| `init.js` | Capsule, dock/panel board, launcher row, command and card rendering |
-| `model.js` | Pure task/project model: add, move, update, remove, filters |
-| `model.test.js` | Tests for the model |
-| `locales/en.json`, `locales/es.json` | UI strings |
-| `install.ps1`, `install.sh` | One-command installers for Windows and macOS/Linux |
-| `.github/workflows/release.yml` | Packages `todo-rune.zip` / `.tar.gz` for a tag |
+## Contributing
+
+Fork, branch, and open a pull request. Before pushing, run the tests:
+
+```sh
+node --test model.test.js
+node --check init.js
+```
+
+Keep the repository's structure: `model.js` stays free of host calls, UI strings go in `locales/`,
+and the plugin must load with the contract declared in `plugin.toml`.
+
+---
 
 ## License
 
-MIT
+MIT — BarbarianTarkus. See [LICENSE](LICENSE).
