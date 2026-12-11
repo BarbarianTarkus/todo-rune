@@ -23,14 +23,30 @@ Tasks are classified by OpenCode project: the board follows the project of the s
 
 ## Install
 
-The plugin is a folder with `plugin.toml`, `init.js`, `model.js` and `locales/`.
-Copy it into the Rune plugins directory:
+Install from the latest GitHub release. The installer picks the Rune folder for your OS and channel
+(dev, stable or beta), downloads the release, and replaces the installed copy.
+
+**Windows (PowerShell)**
 
 ```powershell
-Copy-Item -Recurse . "$env:APPDATA\rune-opencode\plugins\todo-rune"
+irm https://raw.githubusercontent.com/BarbarianTarkus/todo-rune/main/install.ps1 | iex
 ```
 
-Rune asks you to trust the plugin again after an update (trust is per file hash).
+**macOS / Linux**
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/BarbarianTarkus/todo-rune/main/install.sh | sh
+```
+
+Set `RUNE_CHANNEL=stable` (or `beta`) if the installer doesn't pick your build's folder, or
+`RUNE_PLUGINS_DIR` to install somewhere else. Re-run the same command to update.
+
+Rune asks you to trust the plugin the first time, and again after every update because trust is per
+file hash. Restart Rune, or use Settings › Extensions › Plugins › Reload.
+
+Manual install: copy the folder into `<data>/rune-opencode/plugins/todo-rune` — `%APPDATA%` on
+Windows, `~/Library/Application Support/` on macOS, `~/.local/share/` on Linux (add `.stable` or
+`.beta` for those builds).
 
 To try a checkout without installing it:
 
@@ -57,15 +73,29 @@ opencode-desktop.exe --plugin-dir .
 opencode-desktop.exe --plugin-index
 ```
 
+## Releasing
+
+Tag a version that matches `version` in `plugin.toml` and push it:
+
+```sh
+git tag v0.3.0
+git push origin v0.3.0
+```
+
+The workflow builds `todo-rune.zip` and `todo-rune.tar.gz` and attaches them to the GitHub release;
+`install.ps1` and `install.sh` fetch `releases/latest`.
+
 ## Files
 
 | File | Purpose |
 | --- | --- |
 | `plugin.toml` | Plugin manifest: id, contract, entry, store |
-| `init.js` | Panel, titlebar pill, sidebar slot, command and card rendering |
+| `init.js` | Capsule, dock/panel board, launcher row, command and card rendering |
 | `model.js` | Pure task/project model: add, move, update, remove, filters |
 | `model.test.js` | Tests for the model |
 | `locales/en.json`, `locales/es.json` | UI strings |
+| `install.ps1`, `install.sh` | One-command installers for Windows and macOS/Linux |
+| `.github/workflows/release.yml` | Packages `todo-rune.zip` / `.tar.gz` for a tag |
 
 ## License
 

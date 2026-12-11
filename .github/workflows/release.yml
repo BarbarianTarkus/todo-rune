@@ -1,0 +1,29 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package the plugin
+        run: |
+          mkdir -p staging/todo-rune
+          cp plugin.toml init.js model.js LICENSE staging/todo-rune/
+          cp -R locales staging/todo-rune/
+          if [ -d icons ]; then cp -R icons staging/todo-rune/; fi
+          (cd staging && zip -r ../todo-rune.zip todo-rune)
+          (cd staging && tar -czf ../todo-rune.tar.gz todo-rune)
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="$GITHUB_REF_NAME"
+          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --generate-notes
+          gh release upload "$tag" todo-rune.zip todo-rune.tar.gz --clobber
