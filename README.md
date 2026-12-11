@@ -4,9 +4,10 @@
 
 <sub>A kanban task board per OpenCode project, in the titlebar, in the side drawer, and before your first session.</sub>
 
-[![OpenCode Rune](https://img.shields.io/badge/OpenCode-Rune-0ea5e9?style=flat-square)](https://github.com/anomalyco/opencode-rune)
-[![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
-![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey?style=flat-square)
+<a href="https://opencode.ai"><picture><source srcset="https://opencode.ai/brand/badges/opencode-built-with-a-dark-20.svg" media="(prefers-color-scheme: dark)"><source srcset="https://opencode.ai/brand/badges/opencode-built-with-a-light-20.svg" media="(prefers-color-scheme: light)"><img src="https://opencode.ai/brand/badges/opencode-built-with-a-light-20.svg" alt="Built with OpenCode" height="20"></picture></a>
+<img src="https://img.shields.io/badge/engine-Rune-242424?style=flat-square&labelColor=161616" alt="Engine: Rune" height="20">
+<img src="https://img.shields.io/badge/license-MIT-242424?style=flat-square&labelColor=161616" alt="License: MIT" height="20">
+<img src="https://img.shields.io/badge/platform-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-242424?style=flat-square&labelColor=161616" alt="Platforms: Windows, macOS, Linux" height="20">
 </div>
 
 ![The Todo board open in the right drawer, next to a session](docs/kanban.png)
