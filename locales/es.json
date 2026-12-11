@@ -17,6 +17,8 @@
   "column.done": "Hecho",
   "column.empty": "Sin tareas",
   "progress": "{{done}} de {{total}} hechas",
+  "launcher.detail.one": "{{count}} tarea abierta",
+  "launcher.detail.other": "{{count}} tareas abiertas",
   "menu.move": "Mover a",
   "help.drag": "Arrastra a otra columna"
 }

@@ -17,6 +17,8 @@
   "column.done": "Done",
   "column.empty": "No tasks",
   "progress": "{{done}} of {{total}} done",
+  "launcher.detail.one": "{{count}} open task",
+  "launcher.detail.other": "{{count}} open tasks",
   "menu.move": "Move to",
   "help.drag": "Drag to another column"
 }

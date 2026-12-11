@@ -1,8 +1,8 @@
 #:schema ../plugin.schema.json
 id = "todo-rune"
 name = "Todo"
-version = "0.2.0"
-contract = "1.15"
+version = "0.3.0"
+contract = "1.17"
 description = "A kanban board of tasks, classified by OpenCode project"
 entry = "init.js"
 

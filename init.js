@@ -15,6 +15,7 @@ const CARD = {
 };
 
 module.exports = plugin.defineWindow((ctx) => {
+    const App = ctx.GetService("App");
     const I18n = ctx.GetService("I18n");
     const Layout = ctx.GetService("Layout");
     const Menu = ctx.GetService("Menu");
@@ -47,6 +48,7 @@ module.exports = plugin.defineWindow((ctx) => {
 
     let editingId = null;
     let picked = null; // null follows the routed session's project
+    let dockOpen = false; // the board docked at the window edge while no session is open
 
     function save(next) {
         boards.Set(next);
@@ -58,25 +60,55 @@ module.exports = plugin.defineWindow((ctx) => {
         return value && Array.isArray(value.tasks) ? value : model.emptyBoard();
     }
 
-    function projectList() {
-        const session = Sessions.Routed() || null;
-        const sessions =
-            typeof Sessions.List === "function"
-                ? Sessions.List({ server: "*" })
-                : session
-                  ? [session]
-                  : [];
-        const currentKey = model.projectKey(session);
+    // The project a surface follows: the routed session, or before one exists the folder
+    // the window shows (Home's selected project, or a draft's folder).
+    function currentOf(props) {
+        const routed = Sessions.Routed();
+        if (routed) return routed;
+        if (!props || !props.directory) return null;
+        return { serverId: props.server || "local", directory: props.directory };
+    }
+
+    function projectList(current) {
+        const sessions = typeof Sessions.List === "function" ? Sessions.List({ server: "*" }) : [];
+        const currentKey = model.projectKey(current);
+        if (current && !sessions.some((item) => model.projectKey(item) === currentKey)) {
+            sessions.push(current);
+        }
         const list = model.projects(board(), sessions, currentKey);
         if (currentKey && !list.some((item) => item.keys.includes(currentKey))) {
             list.push({
                 key: currentKey,
-                name: model.projectName(session.directory) || session.title,
-                directory: session.directory || "",
+                name: model.projectName(current.directory) || current.title || currentKey,
+                directory: current.directory || "",
                 keys: [currentKey],
             });
         }
         return { list, currentKey };
+    }
+
+    function toggle() {
+        const session = Sessions.Routed();
+        if (session) {
+            Layout.TogglePanel("main", { sessionId: session.id });
+            return;
+        }
+        dockOpen = !dockOpen;
+        changed.Fire();
+    }
+
+    // The board follows into the session: the dock has no session host, so once one is
+    // routed the right drawer takes over.
+    Sessions.RoutedChanged.Connect((session) => {
+        if (!dockOpen || !session) return;
+        dockOpen = false;
+        Layout.OpenPanel("main", { sessionId: session.id });
+        changed.Fire();
+    });
+
+    // Room for the window's caption buttons at the trailing end of the titlebar.
+    function captionInset() {
+        return App.Platform === "windows" ? 146 : 8;
     }
 
     function scope(list, currentKey) {
@@ -334,33 +366,208 @@ module.exports = plugin.defineWindow((ctx) => {
         );
     }
 
+    function boardBody(width, current, mobile) {
+        const { list, currentKey } = projectList(current);
+        const key = viewKey(list, currentKey);
+        const group = list.find((item) => item.key === key);
+        const items =
+            key === model.ALL
+                ? model.tasks(board(), model.ALL)
+                : model.tasks(board(), group ? group.keys : []);
+        const counts = model.counts(items);
+        const showProject = key === model.ALL;
+        const options = [
+            { value: model.ALL, label: I18n.T("all") },
+            ...list.map((project) => ({ value: project.key, label: project.name })),
+        ];
+        const canAdd = addKey(list, currentKey) !== null;
+        const stacked = width < 560 || mobile;
+        // No view.Memo here: the host registers drop zones per surface render, so
+        // memoizing the board body silently kills drag and drop.
+        return ui.col({ w: "full", h: "full", fill: "bg-base", pad: 12, gap: 8 }, [
+            ui.col({ gap: 6 }, [
+                ui.row({ gap: 8, align: "center" }, [
+                    ui.field({
+                        key: "todo-add",
+                        editor,
+                        placeholder: I18n.T("input.placeholder"),
+                        grow: 1,
+                        onSubmit: () => add(list, currentKey),
+                    }),
+                    ui.button({
+                        text: I18n.T("add"),
+                        disabled: !canAdd,
+                        onPress: () => add(list, currentKey),
+                    }),
+                ]),
+                ui.field({
+                    key: "todo-add-desc",
+                    editor: descEditor,
+                    placeholder: I18n.T("input.description"),
+                    grow: 1,
+                    onSubmit: () => add(list, currentKey),
+                }),
+            ]),
+            ui.row({ gap: 8, align: "center" }, [
+                ui.select({
+                    key: "project",
+                    value: key,
+                    grow: 1,
+                    options,
+                    onChange: (event) => {
+                        picked = event.value;
+                        editingId = null;
+                        changed.Fire();
+                    },
+                }),
+                ui.text(
+                    I18n.T("progress", { done: counts.done, total: items.length }),
+                    { size: 12, color: "text-weak" }
+                ),
+            ]),
+            stacked
+                ? ui.col({ grow: 1, gap: 8, scrollY: true }, [
+                      column("todo", items, showProject, true),
+                      column("doing", items, showProject, true),
+                      column("done", items, showProject, true),
+                  ])
+                : ui.row({ grow: 1, gap: 8, align: "stretch", cols: 3 }, [
+                      column("todo", items, showProject, false),
+                      column("doing", items, showProject, false),
+                      column("done", items, showProject, false),
+                  ]),
+        ]);
+    }
+
     ctx.AddCommand({
         id: "toggle",
         title: I18n.T("command.title"),
         description: I18n.T("command.description"),
         bind: "mod+shift+t",
         slash: { name: "todo" },
-        requiresSession: true,
-        run: () => {
-            Layout.TogglePanel("main");
+        run: toggle,
+    });
+
+    // The launcher row: a session.panel item so it can show the pending count (dynamic
+    // detail) and the command's shortcut, as the native panels do.
+    ctx.AddMenuItem({
+        menu: "session.panel",
+        id: "main",
+        title: I18n.T("panel.title"),
+        icon: "circle-check",
+        keybind: "todo-rune.toggle",
+        detail: (sessionId) => {
+            const session = Sessions.Get(sessionId) || Sessions.Routed();
+            const { list, currentKey } = projectList(session);
+            const pending = model.pending(model.tasks(board(), scope(list, currentKey)));
+            return I18n.T("launcher.detail", { count: pending });
+        },
+        opened: (sessionId) => Layout.PanelState("main", sessionId) !== "closed",
+        run: (sessionId) => {
+            Layout.OpenPanel("main", sessionId ? { sessionId } : undefined);
         },
     });
 
+    // The trailing-end capsule, drawn in the window overlay because Rune has no plugin
+    // slot in the titlebar's own row. Empty parts of the overlay pass clicks through.
+    ctx.AddSlot({
+        id: "capsule",
+        at: "window.overlay",
+        render: (view, props) => {
+            if (Layout.Narrow()) return null;
+            const current = currentOf(props);
+            const { list, currentKey } = projectList(current);
+            const keys = currentKey ? scope(list, currentKey) : model.ALL;
+            const pending = model.pending(model.tasks(board(), keys));
+            const title = I18n.T("panel.title");
+
+            return view.Memo(
+                "capsule",
+                `${pending}:${changed.Version()}:${boards.Version()}:${Sessions.Changed.Version()}:${Sessions.RoutedChanged.Version()}:${Layout.Narrow()}`,
+                () =>
+                    ui.row(
+                        { w: "full", h: 34, justify: "end", align: "center", pt: 10, pr: captionInset() },
+                        [
+                            ui.row(
+                                {
+                                    key: "todo-capsule",
+                                    h: 24,
+                                    gap: 6,
+                                    pl: 6,
+                                    pr: 8,
+                                    radius: 12,
+                                    align: "center",
+                                    fill: "surface-1",
+                                    border: "border-base",
+                                    borderWidth: 0.5,
+                                    hover: "surface-hover",
+                                    role: "button",
+                                    label: title,
+                                    help: I18n.T("command.description"),
+                                    onPress: toggle,
+                                },
+                                [
+                                    ui.icon("circle-check", { size: 14, color: "icon-weak" }),
+                                    ui.text(title, { size: 11, color: "text-base" }),
+                                    pending > 0
+                                        ? ui.box(
+                                              {
+                                                  key: "count",
+                                                  h: 14,
+                                                  minW: 14,
+                                                  px: 4,
+                                                  radius: 7,
+                                                  align: "center",
+                                                  justify: "center",
+                                                  fill: "surface-2",
+                                              },
+                                              [ui.text(String(pending), { size: 9, color: "text-weak" })]
+                                          )
+                                        : null,
+                                ]
+                            ),
+                        ]
+                    )
+            );
+        },
+    });
+
+    // Before a session exists there is no side panel to host the board, so it docks at
+    // the window's trailing edge. A session hands it to the panel (see RoutedChanged).
+    ctx.AddSlot({
+        id: "dock",
+        at: "window.right",
+        render: (view, props) => {
+            if (!dockOpen || Sessions.Routed() || Layout.Narrow()) return null;
+            const width = 520;
+            return ui.frame(
+                {
+                    key: "todo-dock",
+                    direction: "col",
+                    w: width,
+                    h: "full",
+                    fill: "bg-base",
+                    border: "border-base",
+                    borderSides: [0, 0, 0, 0.5],
+                },
+                [boardBody(width, currentOf(props), false)]
+            );
+        },
+    });
 
     ctx.AddSlot({
         id: "sidebar",
         at: "sidebar.section",
-        render: (view) => {
-            const session = Sessions.Routed();
-            if (!session) return null;
-            const { list, currentKey } = projectList();
-            const keys = scope(list, currentKey);
+        render: (view, props) => {
+            const current = currentOf(props);
+            const { list, currentKey } = projectList(current);
+            const keys = currentKey ? scope(list, currentKey) : model.ALL;
             const pending = model.pending(model.tasks(board(), keys));
             const title = I18n.T("panel.title");
 
             return view.Memo(
                 "sidebar",
-                `${keys.join(",")}:${changed.Version()}:${boards.Version()}:${Sessions.Changed.Version()}`,
+                `${keys.join(",")}:${changed.Version()}:${boards.Version()}:${Sessions.Changed.Version()}:${Sessions.RoutedChanged.Version()}`,
                 () =>
                     ui.col({ w: "full", gap: 2 }, [
                         ui.button({
@@ -371,7 +578,7 @@ module.exports = plugin.defineWindow((ctx) => {
                             variant: "ghost",
                             help: I18n.T("command.description"),
                             keybind: "todo-rune.toggle",
-                            onPress: () => Layout.TogglePanel("main"),
+                            onPress: toggle,
                         }),
                     ])
             );
@@ -382,79 +589,10 @@ module.exports = plugin.defineWindow((ctx) => {
         id: "main",
         title: I18n.T("panel.title"),
         icon: "circle-check",
+        launcher: false,
         width: 520,
         mobile: { title: I18n.T("panel.title"), order: 50, kind: "drawer" },
-        render: (view, props) => {
-            const { list, currentKey } = projectList();
-            const key = viewKey(list, currentKey);
-            const group = list.find((item) => item.key === key);
-            const items =
-                key === model.ALL
-                    ? model.tasks(board(), model.ALL)
-                    : model.tasks(board(), group ? group.keys : []);
-            const counts = model.counts(items);
-            const showProject = key === model.ALL;
-            const options = [
-                { value: model.ALL, label: I18n.T("all") },
-                ...list.map((project) => ({ value: project.key, label: project.name })),
-            ];
-            const canAdd = addKey(list, currentKey) !== null;
-            const stacked = props.width < 560 || props.placement === "mobile";
-            // No view.Memo here: the host registers drop zones per surface render,
-            // so memoizing the panel body silently kills drag and drop.
-            return ui.col({ w: "full", h: "full", fill: "bg-base", pad: 12, gap: 8 }, [
-                    ui.col({ gap: 6 }, [
-                        ui.row({ gap: 8, align: "center" }, [
-                            ui.field({
-                                key: "todo-add",
-                                editor,
-                                placeholder: I18n.T("input.placeholder"),
-                                grow: 1,
-                                onSubmit: () => add(list, currentKey),
-                            }),
-                            ui.button({
-                                text: I18n.T("add"),
-                                disabled: !canAdd,
-                                onPress: () => add(list, currentKey),
-                            }),
-                        ]),
-                        ui.field({
-                            key: "todo-add-desc",
-                            editor: descEditor,
-                            placeholder: I18n.T("input.description"),
-                            grow: 1,
-                            onSubmit: () => add(list, currentKey),
-                        }),
-                    ]),
-                    ui.row({ gap: 8, align: "center" }, [
-                        ui.select({
-                            key: "project",
-                            value: key,
-                            grow: 1,
-                            options,
-                            onChange: (event) => {
-                                picked = event.value;
-                                editingId = null;
-                                changed.Fire();
-                            },
-                        }),
-                        ui.text(
-                            I18n.T("progress", { done: counts.done, total: items.length }),
-                            { size: 12, color: "text-weak" }
-                        ),
-                    ]),
-                    stacked
-                        ? ui.col({ grow: 1, gap: 8, scrollY: true }, [
-                              column("todo", items, showProject, true),
-                              column("doing", items, showProject, true),
-                              column("done", items, showProject, true),
-                          ])
-                        : ui.row({ grow: 1, gap: 8, align: "stretch", cols: 3 }, [
-                              column("todo", items, showProject, false),
-                              column("doing", items, showProject, false),
-                              column("done", items, showProject, false),
-                          ]),
-                ]);
-        },
+        render: (view, props) =>
+            boardBody(props.width, Sessions.Routed(), props.placement === "mobile"),
     });
 });

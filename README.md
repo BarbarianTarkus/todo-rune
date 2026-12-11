@@ -15,7 +15,8 @@ Tasks are classified by OpenCode project: the board follows the project of the s
 - **All projects** view that shows every task with its project name.
 - Add a task inline, edit it in place, delete it.
 - Progress counter (`n of m done`) and a count on each column.
-- A **Todo** pill at the end of the titlebar (always visible, with the project's pending count), plus `mod+shift+t`, `/todo`, and a sidebar entry when the app shows one.
+- A **Todo** capsule at the trailing end of the titlebar (always visible, icon plus the project's pending count), plus `mod+shift+t`, `/todo`, and a sidebar entry when the app shows one.
+- Works **before a session exists**: with no session open the board docks at the window's right edge; once a session is open it opens as a tab in the right drawer, and the sidebar entry keeps working.
 - State persists in a plugin store.
 
 ![The board panel](docs/kanban-panel.png)
@@ -41,7 +42,7 @@ opencode-desktop.exe --plugin-dir C:\path\to\todo-rune
 
 | Action | How |
 | --- | --- |
-| Open the board | Click **Todo** in the titlebar (or the sidebar, when shown), `mod+shift+t`, or `/todo` |
+| Open the board | Click **Todo** at the top-right of the titlebar (or the sidebar, when shown), `mod+shift+t`, or `/todo` |
 | Add a task | Type a title and an optional description, then press Enter (or **Add**) |
 | Move a task | Drag the card to another column, **‹** / **›**, or right-click → **Move to** |
 | Edit a task | Pencil button, then Enter to save (or right-click → Edit) |
